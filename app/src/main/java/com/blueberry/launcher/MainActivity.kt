@@ -66,9 +66,9 @@ private fun BlueberryApp() {
                     verticalAlignment=Alignment.CenterVertically) {
                     // Official logo asset will replace this text mark when sourced from the brand site.
                     Column(Modifier.weight(1f)) {
-                        Text("BLUEBERRY", fontSize=21.sp, fontWeight=FontWeight.Black,
+                        Text("BLUEBERRY CLIENT", fontSize=21.sp, fontWeight=FontWeight.Black,
                             letterSpacing=3.sp, color=Color.White)
-                        Text("BEDROCK LAUNCHER", fontSize=10.sp, letterSpacing=2.sp,
+                        Text("MINECRAFT BEDROCK", fontSize=10.sp, letterSpacing=2.sp,
                             color=Blue)
                     }
                     Icon(Icons.Rounded.Cloud, null, tint=Blue, modifier=Modifier.size(28.dp))
@@ -256,7 +256,7 @@ private fun SettingsPage(
         item {
             GlassCard {
                 Text("ABOUT", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
-                Text("Blueberry Launcher · 0.1.0")
+                Text("Blueberry Client · 0.1.0")
                 Text("Independent Android project. LeviLauncher attribution and Apache-2.0 notices will be included with the integrated upstream components.",
                     color=Color.White.copy(alpha=.65f), fontSize=12.sp)
             }
