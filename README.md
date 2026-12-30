@@ -10,7 +10,7 @@ This repository now contains the initial Kotlin + Jetpack Compose Android app sh
 - Appearance settings for glass surfaces and motion
 - Android application module (com.blueberry.launcher)
 
-This is an early UI scaffold, not yet a functional Minecraft launcher. Game instance management, licensed game integration, native mod import/loading, and the mod marketplace are not wired up yet. No APK build has been run or verified.
+This is an early UI scaffold, not yet a functional Minecraft launcher. Game instance management, licensed game integration, native mod runtime loading, and the mod marketplace are not wired up yet. A native package validation and safe extraction utility has been added for `.levipack` archives; it stages files only and does not load native code. No APK build has been run or verified.
 
 ## Upstream foundation and attribution
 
