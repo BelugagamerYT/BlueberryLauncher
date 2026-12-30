@@ -20,9 +20,10 @@ LeviLauncher documentation states Android 9+ and ARM64 requirements and requires
 
 ## Build environment
 
-- JDK 17 for this initial Compose scaffold (upstream native integration may require JDK 21)
-- Android SDK 35
-- Android Studio with Android Gradle Plugin 8.7.3
+- JDK 21 (matches the current LeviLauncher Android build toolchain)
+- Android SDK 36
+- Android Gradle Plugin 8.13.2 with Gradle 8.13
+- Kotlin 2.3.0
 
 Open this repository in Android Studio and sync Gradle. A Gradle wrapper will be added after pinning the project build tool version.
 
