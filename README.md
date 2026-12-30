@@ -9,9 +9,10 @@ This repository now contains the initial Kotlin + Jetpack Compose Android app sh
 - Home, Mods, and Settings navigation
 - Appearance settings for glass surfaces and motion
 - Android application module (com.blueberry.launcher)
-- Liquid Glass in-game menu UI scaffold with a reusable Right Shift key-event controller
+- Native Jetpack Compose Liquid Glass in-game menu UI scaffold with a reusable Right Shift key-event controller
+- In-game UI is part of the Blueberry app/game-host code; it will never require a modpack or downloaded pack to appear
 
-This is an early UI scaffold, not yet a functional Minecraft launcher. Game instance management, licensed game integration, native mod runtime loading, and the mod marketplace are not wired up yet. The in-game menu overlay and Right Shift event controller are implemented as reusable components, but they are not yet connected to a Minecraft host Activity or native Preloader hook, so the shortcut is not functional in Minecraft until that integration is completed. A native package validation and safe extraction utility has been added for `.levipack` archives; it stages files only and does not load native code. No APK build has been run or verified.
+This is an early UI scaffold, not yet a functional Minecraft launcher. Game instance management, licensed game integration, native mod runtime loading, and the mod marketplace are not wired up yet. The in-game menu overlay and Right Shift event controller are implemented as reusable components, but they are not yet connected to a Minecraft host Activity or native Preloader hook, so the shortcut is not functional in Minecraft until that integration is completed. A native package validation and safe extraction utility has been added for optional `.levipack` mod archives; it stages mod files only and does not load native code. `.levipack` files are not used to install, render, configure, or unlock the Blueberry in-game UI. The menu, its styling, keyboard shortcut, and module controls are built into Blueberry itself. No APK build has been run or verified.
 
 ## Upstream foundation and attribution
 
