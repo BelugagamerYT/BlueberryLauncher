@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,9 +43,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun BlueberryApp() {
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        context.getSharedPreferences("blueberry_preferences", android.content.Context.MODE_PRIVATE)
+    }
     var page by remember { mutableStateOf("Home") }
-    var glassEnabled by remember { mutableStateOf(true) }
-    var animations by remember { mutableStateOf(true) }
+    var glassEnabled by remember { mutableStateOf(preferences.getBoolean("liquid_glass", true)) }
+    var animations by remember { mutableStateOf(preferences.getBoolean("motion_effects", true)) }
     MaterialTheme(colorScheme = darkColorScheme(
         background = Ink, surface = Color(0xFF202A3B), primary = Blue,
         onBackground = Color.White, onSurface = Color.White
@@ -84,7 +89,18 @@ private fun BlueberryApp() {
                 when(page) {
                     "Home" -> HomePage()
                     "Mods" -> ModsPage()
-                    else -> SettingsPage(glassEnabled, {glassEnabled=it}, animations, {animations=it})
+                    else -> SettingsPage(
+                        glassEnabled,
+                        { value ->
+                            glassEnabled = value
+                            preferences.edit().putBoolean("liquid_glass", value).apply()
+                        },
+                        animations,
+                        { value ->
+                            animations = value
+                            preferences.edit().putBoolean("motion_effects", value).apply()
+                        }
+                    )
                 }
             }
         }
