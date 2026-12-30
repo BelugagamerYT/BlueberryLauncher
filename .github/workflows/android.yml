@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p app/keystore
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/keystore/blueberry-release.jks
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > app/keystore/blueberry-release.jks
           test -s app/keystore/blueberry-release.jks
 
       - name: Validate release keystore and resolve private-key password
@@ -81,8 +81,8 @@ jobs:
           KEY_ALIAS: ${{ env.RELEASE_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" >/dev/null 2>&1; then
-            echo "::error::The keystore file or BLUEBERRY_RELEASE_STORE_PASSWORD is invalid. Check the existing keystore Base64 and store password. Do not create a replacement key."
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" >/dev/null; then
+            echo "::error::Could not open the restored keystore with BLUEBERRY_RELEASE_STORE_PASSWORD. The diagnostic above identifies whether the file is invalid or the password is wrong. Do not create a replacement key."
             exit 1
           fi
           if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
