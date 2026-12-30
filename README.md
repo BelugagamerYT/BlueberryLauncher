@@ -1,4 +1,4 @@
-# Blueberry Launcher
+# Blueberry Client
 
 An independent Android launcher project for Minecraft Bedrock, using the public LeviLauncher Android project as its planned compatibility foundation.
 
@@ -12,7 +12,7 @@ This repository now contains the initial Kotlin + Jetpack Compose Android app sh
 - Native Jetpack Compose Liquid Glass in-game menu UI scaffold with a reusable Right Shift key-event controller
 - In-game UI is part of the Blueberry app/game-host code; it will never require a modpack or downloaded pack to appear
 
-This is an early UI scaffold, not yet a functional Minecraft launcher. Game instance management, licensed game integration, native mod runtime loading, and the mod marketplace are not wired up yet. The in-game menu overlay and Right Shift event controller are implemented as reusable components, but they are not yet connected to a Minecraft host Activity or native Preloader hook, so the shortcut is not functional in Minecraft until that integration is completed. A native package validation and safe extraction utility has been added for optional `.levipack` mod archives; it stages mod files only and does not load native code. `.levipack` files are not used to install, render, configure, or unlock the Blueberry in-game UI. The menu, its styling, keyboard shortcut, and module controls are built into Blueberry itself. No APK build has been run or verified.
+This is an early UI scaffold, not yet a functional Minecraft launcher. Game instance management, licensed game integration, native mod runtime loading, and the mod marketplace are not wired up yet. The in-game menu overlay and Right Shift event controller are implemented as reusable components, but they are not yet connected to a Minecraft host Activity or native Preloader hook, so the shortcut is not functional in Minecraft until that integration is completed. A native package validation and safe extraction utility has been added for optional `.levipack` mod archives; it stages mod files only and does not load native code. `.levipack` files are not used to install, render, configure, or unlock the Blueberry in-game UI. The menu, its styling, keyboard shortcut, and module controls are built into Blueberry itself. The release APK pipeline has reached APK packaging; signing-key validation is being tightened before a verified release can be produced.
 
 ## Upstream foundation and attribution
 
@@ -40,7 +40,7 @@ Project-specific code is to be licensed under Apache-2.0. Third-party components
 
 Debug APKs are for CI validation only. Do not distribute them as update builds: GitHub runners use a debug certificate that is not a durable release identity.
 
-Blueberry's release build supports one permanent Android signing key. Generate it **once**, keep a secure offline backup, and never regenerate or replace it after publishing the first release:
+Blueberry Client's release build supports one permanent Android signing key. Generate it **once**, keep a secure offline backup, and never regenerate or replace it after publishing the first release:
 
 ```bash
 keytool -genkeypair -v -keystore blueberry-release.jks -alias blueberry -keyalg RSA -keysize 4096 -validity 10000
