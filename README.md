@@ -36,3 +36,21 @@ The official Blueberry logo from [blueberryclient.com](https://blueberryclient.c
 ## License
 
 Project-specific code is to be licensed under Apache-2.0. Third-party components retain their original licenses and notices.
+## Permanent Android release signing
+
+Debug APKs are for CI validation only. Do not distribute them as update builds: GitHub runners use a debug certificate that is not a durable release identity.
+
+Blueberry's release build supports one permanent Android signing key. Generate it **once**, keep a secure offline backup, and never regenerate or replace it after publishing the first release:
+
+```bash
+keytool -genkeypair -v -keystore blueberry-release.jks -alias blueberry -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Add these four GitHub Actions repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `BLUEBERRY_RELEASE_KEYSTORE_BASE64`: base64-encoded contents of `blueberry-release.jks` (Linux: `base64 -w 0 blueberry-release.jks`; macOS: `base64 < blueberry-release.jks | tr -d '\\n'`)
+- `BLUEBERRY_RELEASE_STORE_PASSWORD`: keystore password
+- `BLUEBERRY_RELEASE_KEY_ALIAS`: `blueberry`
+- `BLUEBERRY_RELEASE_KEY_PASSWORD`: key password
+
+Never commit the keystore or passwords to Git. Once these secrets are configured, GitHub Actions will produce the `blueberry-release-signed` APK artifact. Install that release APK, and use only later APKs signed with the same key and the same application ID (`com.blueberry.launcher`) for seamless in-place updates. Keep increasing `versionCode` for each published update. Losing the key means Android updates signed with a replacement key will not install over the existing app.
