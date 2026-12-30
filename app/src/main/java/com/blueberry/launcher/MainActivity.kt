@@ -1,0 +1,201 @@
+package com.blueberry.launcher
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val Ink = Color(0xFF101521)
+private val Glass = Color(0x66FFFFFF)
+private val Stroke = Color(0x55FFFFFF)
+private val Blue = Color(0xFF83B8FF)
+private val Violet = Color(0xFFB7A2FF)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { BlueberryApp() }
+    }
+}
+
+@Composable
+private fun BlueberryApp() {
+    var page by remember { mutableStateOf("Home") }
+    var glassEnabled by remember { mutableStateOf(true) }
+    var animations by remember { mutableStateOf(true) }
+    MaterialTheme(colorScheme = darkColorScheme(
+        background = Ink, surface = Color(0xFF202A3B), primary = Blue,
+        onBackground = Color.White, onSurface = Color.White
+    )) {
+        Box(Modifier.fillMaxSize().background(
+            Brush.linearGradient(listOf(Color(0xFF17243A), Ink, Color(0xFF292044)))
+        )) {
+            Box(Modifier.offset((-55).dp, 70.dp).size(220.dp)
+                .background(Blue.copy(alpha=.18f), RoundedCornerShape(120.dp)).blur(55.dp))
+            Box(Modifier.align(Alignment.BottomEnd).offset(55.dp, 25.dp).size(240.dp)
+                .background(Violet.copy(alpha=.18f), RoundedCornerShape(140.dp)).blur(65.dp))
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal=22.dp, vertical=18.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    // Official logo asset will replace this text mark when sourced from the brand site.
+                    Column(Modifier.weight(1f)) {
+                        Text("BLUEBERRY", fontSize=21.sp, fontWeight=FontWeight.Black,
+                            letterSpacing=3.sp, color=Color.White)
+                        Text("BEDROCK LAUNCHER", fontSize=10.sp, letterSpacing=2.sp,
+                            color=Blue)
+                    }
+                    Icon(Icons.Rounded.Cloud, null, tint=Blue, modifier=Modifier.size(28.dp))
+                }
+                Row(Modifier.padding(horizontal=18.dp).fillMaxWidth(),
+                    horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    listOf("Home", "Mods", "Settings").forEach { item ->
+                        FilterChip(selected=page==item, onClick={page=item},
+                            label={Text(item)}, leadingIcon={
+                                Icon(when(item) {
+                                    "Home" -> Icons.Rounded.Home
+                                    "Mods" -> Icons.Rounded.Extension
+                                    else -> Icons.Rounded.Settings
+                                }, null, modifier=Modifier.size(17.dp))
+                            })
+                    }
+                }
+                when(page) {
+                    "Home" -> HomePage()
+                    "Mods" -> ModsPage()
+                    else -> SettingsPage(glassEnabled, {glassEnabled=it}, animations, {animations=it})
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassCard(modifier: Modifier=Modifier, content: @Composable ColumnScope.()->Unit) {
+    Column(modifier.fillMaxWidth().background(Glass, RoundedCornerShape(26.dp))
+        .border(1.dp, Stroke, RoundedCornerShape(26.dp)).padding(20.dp), content=content)
+}
+
+@Composable
+private fun HomePage() {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp),
+        contentPadding=PaddingValues(top=22.dp, bottom=28.dp),
+        verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item {
+            GlassCard {
+                Text("WELCOME BACK", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+                Spacer(Modifier.height(10.dp))
+                Text("Your worlds.\nYour way.", fontSize=32.sp, lineHeight=37.sp,
+                    fontWeight=FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text("A fresh home for Minecraft Bedrock on Android.",
+                    color=Color.White.copy(alpha=.72f))
+                Spacer(Modifier.height(20.dp))
+                Button(onClick={}, modifier=Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.PlayArrow, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Choose game instance")
+                }
+            }
+        }
+        item {
+            GlassCard {
+                Text("QUICK ACCESS", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Extension, null, tint=Violet)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Native mods")
+                        Text("Mod manager foundation coming next", color=Color.White.copy(alpha=.6f),
+                            fontSize=12.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModsPage() {
+    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        GlassCard {
+            Text("MOD LIBRARY", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("Your mods, in one place", fontSize=25.sp, fontWeight=FontWeight.Bold)
+            Text("The native mod manager will connect to LeviLauncher-compatible Android .so mods.",
+                color=Color.White.copy(alpha=.7f))
+            Spacer(Modifier.height(14.dp))
+            OutlinedButton(onClick={}, modifier=Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Add, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Import mod (not wired yet)")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsPage(
+    glass: Boolean, onGlass: (Boolean)->Unit,
+    animations: Boolean, onAnimations: (Boolean)->Unit
+) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp),
+        contentPadding=PaddingValues(top=20.dp, bottom=28.dp),
+        verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        item {
+            Text("Settings", fontSize=30.sp, fontWeight=FontWeight.Bold,
+                modifier=Modifier.padding(start=4.dp, bottom=4.dp))
+        }
+        item {
+            GlassCard {
+                Text("APPEARANCE", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+                SettingSwitch("Liquid Glass surfaces", "Translucent layered panels across the launcher.", glass, onGlass)
+                HorizontalDivider(color=Stroke)
+                SettingSwitch("Motion effects", "Subtle transitions and ambient motion.", animations, onAnimations)
+            }
+        }
+        item {
+            GlassCard {
+                Text("GAME & MODS", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+                Text("Native mod loading", fontWeight=FontWeight.SemiBold)
+                Text("Planned through the public LeviLauncher / Preloader Android integration.",
+                    color=Color.White.copy(alpha=.65f), fontSize=13.sp)
+            }
+        }
+        item {
+            GlassCard {
+                Text("ABOUT", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+                Text("Blueberry Launcher · 0.1.0")
+                Text("Independent Android project. LeviLauncher attribution and Apache-2.0 notices will be included with the integrated upstream components.",
+                    color=Color.White.copy(alpha=.65f), fontSize=12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingSwitch(title: String, subtitle: String, checked: Boolean, onChecked: (Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical=12.dp), verticalAlignment=Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight=FontWeight.SemiBold)
+            Text(subtitle, fontSize=12.sp, color=Color.White.copy(alpha=.62f))
+        }
+        Switch(checked=checked, onCheckedChange=onChecked)
+    }
+}
