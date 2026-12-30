@@ -72,25 +72,31 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/keystore/blueberry-release.jks
           test -s app/keystore/blueberry-release.jks
 
-      - name: Validate release keystore, alias, and key password
+      - name: Validate release keystore and resolve private-key password
         shell: bash
         env:
           KEYSTORE_PATH: app/keystore/blueberry-release.jks
           STORE_PASSWORD: ${{ env.RELEASE_STORE_PASSWORD }}
+          CONFIGURED_KEY_PASSWORD: ${{ env.RELEASE_KEY_PASSWORD }}
           KEY_ALIAS: ${{ env.RELEASE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ env.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" >/dev/null 2>&1; then
-            echo "::error::The keystore file or BLUEBERRY_RELEASE_STORE_PASSWORD is invalid. Re-check the Base64 keystore and store password; do not generate a new key if this is the key you intend to keep."
+            echo "::error::The keystore file or BLUEBERRY_RELEASE_STORE_PASSWORD is invalid. Check the existing keystore Base64 and store password. Do not create a replacement key."
             exit 1
           fi
           if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-            echo "::error::BLUEBERRY_RELEASE_KEY_ALIAS does not exist in this keystore. Set it to the exact alias shown by keytool -list."
+            echo "::error::BLUEBERRY_RELEASE_KEY_ALIAS was not found in this keystore. It must exactly match the alias used when the key was created."
             exit 1
           fi
-          if ! keytool -certreq -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" -file /tmp/blueberry-key-check.csr >/dev/null 2>&1; then
-            echo "::error::The keystore and alias were found, but BLUEBERRY_RELEASE_KEY_PASSWORD cannot unlock the private key. Set it to the key password used when the key was created (if you pressed Enter at the key-password prompt, use the store password)."
+          if keytool -certreq -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -keypass "$CONFIGURED_KEY_PASSWORD" -alias "$KEY_ALIAS" -file /tmp/blueberry-key-check.csr >/dev/null 2>&1; then
+            printf 'SIGNING_KEY_PASSWORD=%s\\n' "$CONFIGURED_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Private-key password validated."
+          elif keytool -certreq -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -keypass "$STORE_PASSWORD" -alias "$KEY_ALIAS" -file /tmp/blueberry-key-check.csr >/dev/null 2>&1; then
+            printf 'SIGNING_KEY_PASSWORD=%s\\n' "$STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "Using the keystore password for the private key (PKCS12-compatible)."
+          else
+            echo "::error::The keystore and alias are valid, but neither the configured key password nor the store password can unlock the private key. Check BLUEBERRY_RELEASE_KEY_PASSWORD; if you pressed Enter when creating the key, it must equal BLUEBERRY_RELEASE_STORE_PASSWORD."
             exit 1
           fi
           rm -f /tmp/blueberry-key-check.csr
@@ -100,7 +106,7 @@ jobs:
           BLUEBERRY_RELEASE_STORE_FILE: keystore/blueberry-release.jks
           BLUEBERRY_RELEASE_STORE_PASSWORD: ${{ env.RELEASE_STORE_PASSWORD }}
           BLUEBERRY_RELEASE_KEY_ALIAS: ${{ env.RELEASE_KEY_ALIAS }}
-          BLUEBERRY_RELEASE_KEY_PASSWORD: ${{ env.RELEASE_KEY_PASSWORD }}
+          BLUEBERRY_RELEASE_KEY_PASSWORD: ${{ env.SIGNING_KEY_PASSWORD }}
         run: gradle assembleRelease
 
       - name: Verify APK is release-signed
