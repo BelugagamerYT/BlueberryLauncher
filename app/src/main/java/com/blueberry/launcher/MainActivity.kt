@@ -7,6 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -20,6 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.blueberry.launcher.mods.ModuleCatalog
+import com.blueberry.launcher.mods.ModuleCategory
+import com.blueberry.launcher.mods.ModuleReadiness
 
 private val Ink = Color(0xFF101521)
 private val Glass = Color(0x66FFFFFF)
@@ -133,19 +139,72 @@ private fun HomePage() {
 
 @Composable
 private fun ModsPage() {
-    Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        GlassCard {
-            Text("MOD LIBRARY", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("Your mods, in one place", fontSize=25.sp, fontWeight=FontWeight.Bold)
-            Text("The native mod manager will connect to LeviLauncher-compatible Android .so mods.",
-                color=Color.White.copy(alpha=.7f))
-            Spacer(Modifier.height(14.dp))
-            OutlinedButton(onClick={}, modifier=Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.Add, null)
-                Spacer(Modifier.width(8.dp))
-                Text("Import mod (not wired yet)")
+    var query by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf<ModuleCategory?>(null) }
+    val visibleModules = ModuleCatalog.all.filter { module ->
+        (selectedCategory == null || module.category == selectedCategory) &&
+            (query.isBlank() || module.title.contains(query, true) ||
+                module.summary.contains(query, true))
+    }
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal=18.dp),
+        contentPadding=PaddingValues(top=18.dp, bottom=28.dp),
+        verticalArrangement=Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            GlassCard {
+                Text("MODULE CATALOG", color=Blue, fontSize=11.sp, letterSpacing=2.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Blueberry modules", fontSize=27.sp, fontWeight=FontWeight.Bold)
+                Text("${ModuleCatalog.all.size} modules listed from the public Blueberry feature page.",
+                    color=Color.White.copy(alpha=.72f), fontSize=13.sp)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value=query, onValueChange={query=it},
+                    modifier=Modifier.fillMaxWidth(),
+                    singleLine=true, label={Text("Search modules")},
+                    leadingIcon={Icon(Icons.Rounded.Search, null)}
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                    FilterChip(selected=selectedCategory==null, onClick={selectedCategory=null},
+                        label={Text("All")})
+                    ModuleCategory.entries.forEach { category ->
+                        FilterChip(selected=selectedCategory==category,
+                            onClick={selectedCategory=if(selectedCategory==category) null else category},
+                            label={Text(category.name.lowercase().replaceFirstChar { it.uppercase() })})
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("These are feature targets, not finished or enabled mods. Each needs its own Android implementation and in-game testing.",
+                    color=Color.White.copy(alpha=.62f), fontSize=12.sp)
             }
+        }
+        items(visibleModules, key={it.id}) { module ->
+            GlassCard {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(module.title, fontWeight=FontWeight.SemiBold, fontSize=16.sp)
+                        Text(module.category.name.lowercase().replaceFirstChar { it.uppercase() },
+                            color=Blue, fontSize=10.sp, letterSpacing=1.sp)
+                    }
+                    val readinessText = when(module.readiness) {
+                        ModuleReadiness.CATALOGUED -> "Catalogued"
+                        ModuleReadiness.ANDROID_BACKEND_REQUIRED -> "Needs Android backend"
+                        ModuleReadiness.PLATFORM_RESEARCH_REQUIRED -> "Research required"
+                    }
+                    Surface(color=Color.White.copy(alpha=.10f), shape=RoundedCornerShape(50)) {
+                        Text(readinessText, modifier=Modifier.padding(horizontal=9.dp, vertical=5.dp),
+                            color=Color.White.copy(alpha=.82f), fontSize=10.sp)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(module.summary, color=Color.White.copy(alpha=.68f), fontSize=12.sp)
+            }
+        }
+        if (visibleModules.isEmpty()) {
+            item { Text("No modules match that search.", color=Color.White.copy(alpha=.7f)) }
         }
     }
 }
