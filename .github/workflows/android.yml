@@ -39,7 +39,7 @@ jobs:
             find "$SDK_ROOT" -maxdepth 5 -name sdkmanager -type f 2>/dev/null || true
             exit 1
           fi
-          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --licenses <<< "$(printf 'y\n%.0s' {1..50})"
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build debug APK
