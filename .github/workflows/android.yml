@@ -73,6 +73,13 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > app/keystore/blueberry-release.jks
           test -s app/keystore/blueberry-release.jks
 
+      - name: Compare restored keystore fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Restored keystore SHA-256:"
+          sha256sum app/keystore/blueberry-release.jks
+
       - name: Validate release keystore and resolve private-key password
         shell: bash
         env:
