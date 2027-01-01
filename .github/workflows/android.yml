@@ -60,7 +60,7 @@ jobs:
             find "$SDK_ROOT" -maxdepth 5 -name sdkmanager -type f 2>/dev/null || true
             exit 1
           fi
-          "$SDKMANAGER" --licenses <<< "$(printf 'y\\n%.0s' {1..50})"
+          "$SDKMANAGER" --licenses <<< "$(printf 'y\n%.0s' {1..50})"
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Restore permanent release signing key
@@ -98,10 +98,10 @@ jobs:
             exit 1
           fi
           if keytool -certreq -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -keypass "$CONFIGURED_KEY_PASSWORD" -alias "$KEY_ALIAS" -file /tmp/blueberry-key-check.csr >/dev/null 2>&1; then
-            printf 'SIGNING_KEY_PASSWORD=%s\\n' "$CONFIGURED_KEY_PASSWORD" >> "$GITHUB_ENV"
+            printf 'SIGNING_KEY_PASSWORD=%s\n' "$CONFIGURED_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "Private-key password validated."
           elif keytool -certreq -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -keypass "$STORE_PASSWORD" -alias "$KEY_ALIAS" -file /tmp/blueberry-key-check.csr >/dev/null 2>&1; then
-            printf 'SIGNING_KEY_PASSWORD=%s\\n' "$STORE_PASSWORD" >> "$GITHUB_ENV"
+            printf 'SIGNING_KEY_PASSWORD=%s\n' "$STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "Using the keystore password for the private key (PKCS12-compatible)."
           else
             echo "::error::The keystore and alias are valid, but neither the configured key password nor the store password can unlock the private key. Check BLUEBERRY_RELEASE_KEY_PASSWORD; if you pressed Enter when creating the key, it must equal BLUEBERRY_RELEASE_STORE_PASSWORD."
