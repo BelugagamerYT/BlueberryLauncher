@@ -6,6 +6,13 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,6 +27,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -80,35 +89,91 @@ private fun BlueberryApp() {
                             color=Blue)
                     }
                 }
-                Row(Modifier.padding(horizontal=18.dp).fillMaxWidth(),
-                    horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    listOf("Home", "Mods", "Settings").forEach { item ->
-                        FilterChip(selected=page==item, onClick={page=item},
-                            label={Text(item)}, leadingIcon={
-                                Icon(when(item) {
-                                    "Home" -> Icons.Rounded.Home
-                                    "Mods" -> Icons.Rounded.Extension
-                                    else -> Icons.Rounded.Settings
-                                }, null, modifier=Modifier.size(17.dp))
-                            })
-                    }
-                }
-                when(page) {
-                    "Home" -> HomePage()
-                    "Mods" -> ModsPage()
-                    else -> SettingsPage(
-                        glassEnabled,
-                        { value ->
-                            glassEnabled = value
-                            preferences.edit().putBoolean("liquid_glass", value).apply()
+                Box(Modifier.fillMaxSize()) {
+                    AnimatedContent(
+                        targetState = page,
+                        modifier = Modifier.fillMaxSize(),
+                        transitionSpec = {
+                            (fadeIn() + slideInVertically { it / 24 }) togetherWith
+                                (fadeOut() + slideOutVertically { -it / 32 })
                         },
-                        animations,
-                        { value ->
-                            animations = value
-                            preferences.edit().putBoolean("motion_effects", value).apply()
+                        label = "blueberry-page-transition"
+                    ) { target ->
+                        when(target) {
+                            "Home" -> HomePage()
+                            "Mods" -> ModsPage()
+                            else -> SettingsPage(
+                                glassEnabled,
+                                { value ->
+                                    glassEnabled = value
+                                    preferences.edit().putBoolean("liquid_glass", value).apply()
+                                },
+                                animations,
+                                { value ->
+                                    animations = value
+                                    preferences.edit().putBoolean("motion_effects", value).apply()
+                                }
+                            )
                         }
+                    }
+                    GlassNavigationBar(
+                        selected = page,
+                        onSelect = { page = it },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .padding(horizontal = 26.dp, vertical = 12.dp)
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassNavigationBar(
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(32.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .shadow(22.dp, shape, ambientColor = Blue.copy(alpha = .16f))
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xD9344058), Color(0xC91A2335))
+                )
+            )
+            .border(1.dp, Color.White.copy(alpha = .24f), shape)
+            .padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        listOf("Home", "Mods", "Settings").forEach { item ->
+            val active = selected == item
+            val tint = if (active) Color.White else Color.White.copy(alpha = .66f)
+            val icon = when(item) {
+                "Home" -> Icons.Rounded.Home
+                "Mods" -> Icons.Rounded.Extension
+                else -> Icons.Rounded.Settings
+            }
+            Row(
+                Modifier.weight(1f)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(
+                        if (active) Brush.verticalGradient(
+                            listOf(Color(0xFF8ABEFF).copy(alpha = .38f), Color(0xFFB49BFF).copy(alpha = .24f))
+                        ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+                    )
+                    .clickable { onSelect(item) }
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(icon, contentDescription = item, tint = tint, modifier = Modifier.size(19.dp))
+                Spacer(Modifier.width(7.dp))
+                Text(item, color = tint, fontSize = 12.sp, fontWeight = if(active) FontWeight.SemiBold else FontWeight.Medium)
             }
         }
     }
@@ -119,9 +184,16 @@ private fun GlassCard(modifier: Modifier=Modifier, content: @Composable ColumnSc
     val shape = RoundedCornerShape(26.dp)
     Column(
         modifier.fillMaxWidth()
+            .shadow(18.dp, shape, ambientColor = Blue.copy(alpha = .10f), spotColor = Color.Black.copy(alpha = .22f))
+            .clip(shape)
             .background(
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = .13f), Glass, Color.White.copy(alpha = .035f))
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = .16f),
+                        Color.White.copy(alpha = .055f),
+                        Blue.copy(alpha = .035f),
+                        Color.White.copy(alpha = .025f)
+                    )
                 ),
                 shape
             )
@@ -135,7 +207,7 @@ private fun GlassCard(modifier: Modifier=Modifier, content: @Composable ColumnSc
 private fun HomePage() {
     val context = LocalContext.current
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp),
-        contentPadding=PaddingValues(top=22.dp, bottom=28.dp),
+        contentPadding=PaddingValues(top=22.dp, bottom=112.dp),
         verticalArrangement=Arrangement.spacedBy(16.dp)) {
         item {
             GlassCard {
@@ -199,7 +271,7 @@ private fun ModsPage() {
     }
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal=18.dp),
-        contentPadding=PaddingValues(top=18.dp, bottom=28.dp),
+        contentPadding=PaddingValues(top=18.dp, bottom=112.dp),
         verticalArrangement=Arrangement.spacedBy(10.dp)
     ) {
         item {
@@ -266,7 +338,7 @@ private fun SettingsPage(
     animations: Boolean, onAnimations: (Boolean)->Unit
 ) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp),
-        contentPadding=PaddingValues(top=20.dp, bottom=28.dp),
+        contentPadding=PaddingValues(top=20.dp, bottom=112.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item {
             Text("Settings", fontSize=30.sp, fontWeight=FontWeight.Bold,
