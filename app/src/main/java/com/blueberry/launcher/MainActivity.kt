@@ -1,6 +1,8 @@
 package com.blueberry.launcher
 
 import android.os.Bundle
+import android.content.Intent
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -24,13 +26,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.blueberry.launcher.mods.ModuleCatalog
 import com.blueberry.launcher.mods.ModuleCategory
 import com.blueberry.launcher.mods.ModuleReadiness
 
 private val Ink = Color(0xFF101521)
-private val Glass = Color(0x66FFFFFF)
-private val Stroke = Color(0x55FFFFFF)
+private val Glass = Color(0x20FFFFFF)
+private val Stroke = Color(0x42FFFFFF)
 private val Blue = Color(0xFF83B8FF)
 private val Violet = Color(0xFFB7A2FF)
 
@@ -64,14 +67,18 @@ private fun BlueberryApp() {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=22.dp, vertical=18.dp),
                     verticalAlignment=Alignment.CenterVertically) {
-                    // Official logo asset will replace this text mark when sourced from the brand site.
+                    AsyncImage(
+                        model = "https://blueberryclient.com/logo.png",
+                        contentDescription = "Blueberry Client official logo",
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("BLUEBERRY CLIENT", fontSize=21.sp, fontWeight=FontWeight.Black,
                             letterSpacing=3.sp, color=Color.White)
                         Text("MINECRAFT BEDROCK", fontSize=10.sp, letterSpacing=2.sp,
                             color=Blue)
                     }
-                    Icon(Icons.Rounded.Cloud, null, tint=Blue, modifier=Modifier.size(28.dp))
                 }
                 Row(Modifier.padding(horizontal=18.dp).fillMaxWidth(),
                     horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -109,12 +116,24 @@ private fun BlueberryApp() {
 
 @Composable
 private fun GlassCard(modifier: Modifier=Modifier, content: @Composable ColumnScope.()->Unit) {
-    Column(modifier.fillMaxWidth().background(Glass, RoundedCornerShape(26.dp))
-        .border(1.dp, Stroke, RoundedCornerShape(26.dp)).padding(20.dp), content=content)
+    val shape = RoundedCornerShape(26.dp)
+    Column(
+        modifier.fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = .13f), Glass, Color.White.copy(alpha = .035f))
+                ),
+                shape
+            )
+            .border(1.dp, Stroke, shape)
+            .padding(20.dp),
+        content = content
+    )
 }
 
 @Composable
 private fun HomePage() {
+    val context = LocalContext.current
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp),
         contentPadding=PaddingValues(top=22.dp, bottom=28.dp),
         verticalArrangement=Arrangement.spacedBy(16.dp)) {
@@ -128,10 +147,26 @@ private fun HomePage() {
                 Text("A fresh home for Minecraft Bedrock on Android.",
                     color=Color.White.copy(alpha=.72f))
                 Spacer(Modifier.height(20.dp))
-                Button(onClick={}, modifier=Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = {
+                        val launchIntent = context.packageManager
+                            .getLaunchIntentForPackage("com.mojang.minecraftpe")
+                        if (launchIntent != null) {
+                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(launchIntent)
+                        } else {
+                            Toast.makeText(
+                                context,
+                                "Minecraft Bedrock is not installed. Install it from Google Play first.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Icon(Icons.Rounded.PlayArrow, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Choose game instance")
+                    Text("Launch")
                 }
             }
         }
